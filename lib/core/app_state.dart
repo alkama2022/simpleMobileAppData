@@ -142,6 +142,21 @@ class AppState extends ChangeNotifier {
     notifyListeners();
   }
 
+  // ── Funding account ───────────────────────────────────
+  /// Banks the user can receive a DataNaija funding account from.
+  static const List<String> fundingBanks = ['Moniepoint', 'PalmPay', 'OPay'];
+
+  /// Currently selected receiving bank (set during/after KYC verification).
+  String fundingBank = fundingBanks.first;
+
+  /// Simulated funding account number for the selected bank.
+  String get fundingAccountNumber => '0123456789';
+
+  void setFundingBank(String bank) {
+    fundingBank = bank;
+    notifyListeners();
+  }
+
   // ── Security / settings ───────────────────────────────
   bool isBiometricEnabled = false;
   bool isBalanceVisible = true;

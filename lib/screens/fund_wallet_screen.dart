@@ -32,8 +32,8 @@ class _FundWalletScreenState extends State<FundWalletScreen> {
 
   int get _amount => int.tryParse(_amtCtrl.text) ?? 0;
 
-  void _copyAccount() {
-    Clipboard.setData(const ClipboardData(text: '0123456789'));
+  void _copyAccount(String accountNumber) {
+    Clipboard.setData(ClipboardData(text: accountNumber));
     setState(() => _acctCopied = true);
     Future.delayed(const Duration(seconds: 2), () {
       if (mounted) setState(() => _acctCopied = false);
@@ -67,9 +67,15 @@ class _FundWalletScreenState extends State<FundWalletScreen> {
             children: [
               // ── Bank transfer account ─────────────────────────
               if (state.isKycVerified) ...[
+                _BankSelector(
+                  selected: state.fundingBank,
+                  onSelect: context.read<AppState>().setFundingBank,
+                ),
                 _AccountCard(
                   copied: _acctCopied,
-                  onCopy: _copyAccount,
+                  accountNumber: state.fundingAccountNumber,
+                  bankName: state.fundingBank,
+                  onCopy: () => _copyAccount(state.fundingAccountNumber),
                 ),
                 const SizedBox(height: 10),
                 OutlinedButton(
@@ -211,11 +217,83 @@ class _FundWalletScreenState extends State<FundWalletScreen> {
   }
 }
 
+class _BankSelector extends StatelessWidget {
+  final String selected;
+  final ValueChanged<String> onSelect;
+
+  const _BankSelector({required this.selected, required this.onSelect});
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          'Receiving bank',
+          style: GoogleFonts.plusJakartaSans(
+            fontSize: 16,
+            fontWeight: FontWeight.w800,
+          ),
+        ),
+        const SizedBox(height: 10),
+        ...AppState.fundingBanks.map((bank) {
+          final isSel = selected == bank;
+          return GestureDetector(
+            onTap: () => onSelect(bank),
+            child: AnimatedContainer(
+              duration: const Duration(milliseconds: 150),
+              margin: const EdgeInsets.only(bottom: 10),
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              height: 56,
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(
+                  color: isSel ? AppColors.primary : AppColors.borderLight,
+                  width: 1.5,
+                ),
+                color: isSel ? const Color(0xFFF0FAF5) : Colors.white,
+              ),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(
+                    bank,
+                    style: GoogleFonts.plusJakartaSans(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  if (isSel)
+                    Text(
+                      'Selected',
+                      style: GoogleFonts.plusJakartaSans(
+                        fontSize: 13,
+                        color: AppColors.textMuted,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          );
+        }),
+      ],
+    );
+  }
+}
+
 class _AccountCard extends StatelessWidget {
   final bool copied;
+  final String accountNumber;
+  final String bankName;
   final VoidCallback onCopy;
 
-  const _AccountCard({required this.copied, required this.onCopy});
+  const _AccountCard({
+    required this.copied,
+    required this.accountNumber,
+    required this.bankName,
+    required this.onCopy,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -238,7 +316,7 @@ class _AccountCard extends StatelessWidget {
           ),
           const SizedBox(height: 6),
           Text(
-            '0123456789',
+            accountNumber,
             style: GoogleFonts.plusJakartaSans(
               fontSize: 30,
               fontWeight: FontWeight.w800,
@@ -246,7 +324,7 @@ class _AccountCard extends StatelessWidget {
             ),
           ),
           Text(
-            'Chinedu Okafor · [BANK NAME]',
+            'Chinedu Okafor · $bankName',
             style: GoogleFonts.plusJakartaSans(
               fontSize: 14,
               fontWeight: FontWeight.w700,

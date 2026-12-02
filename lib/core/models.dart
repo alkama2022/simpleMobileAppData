@@ -5,7 +5,7 @@ import 'app_colors.dart';
 // Transaction model
 // ──────────────────────────────────────────────────────
 
-enum TxStatus { successful, pending, failed }
+enum TxStatus { successful, pending, failed, processing }
 
 enum TxKind { data, airtime, wallet, referral }
 
@@ -20,6 +20,21 @@ class Transaction {
   final String ref;
   final TxKind kind;
 
+  /// Transaction fee (zero / null when not applicable).
+  final int? fee;
+
+  /// Provider reference, when available and safe to expose.
+  final String? providerRef;
+
+  /// Payment source (e.g. wallet).
+  final String? paymentSource;
+
+  /// Human-readable completion time, when available.
+  final String? completedAt;
+
+  /// Failure reason, when the transaction failed and a safe reason exists.
+  final String? failureReason;
+
   const Transaction({
     required this.id,
     required this.title,
@@ -30,6 +45,11 @@ class Transaction {
     required this.phone,
     required this.ref,
     required this.kind,
+    this.fee,
+    this.providerRef,
+    this.paymentSource,
+    this.completedAt,
+    this.failureReason,
   });
 
   bool get isCredit => amount > 0;
@@ -47,6 +67,8 @@ class Transaction {
         return AppColors.pendingFg;
       case TxStatus.failed:
         return AppColors.failedFg;
+      case TxStatus.processing:
+        return AppColors.primary;
     }
   }
 
@@ -58,6 +80,8 @@ class Transaction {
         return 'Pending';
       case TxStatus.failed:
         return 'Failed';
+      case TxStatus.processing:
+        return 'Processing';
     }
   }
 

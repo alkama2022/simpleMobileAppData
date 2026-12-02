@@ -61,6 +61,7 @@ class _KycScreenState extends State<KycScreen> {
   }
 
   Widget _verified(BuildContext context) {
+    final state = context.watch<AppState>();
     return Column(
       children: [
         const SizedBox(height: 40),
@@ -98,9 +99,62 @@ class _KycScreenState extends State<KycScreen> {
           ),
         ),
         const SizedBox(height: 22),
+        Text(
+          'Choose your receiving bank',
+          style: GoogleFonts.plusJakartaSans(
+            fontSize: 16,
+            fontWeight: FontWeight.w800,
+          ),
+        ),
+        const SizedBox(height: 10),
+        ...AppState.fundingBanks.map((bank) {
+          final selected = state.fundingBank == bank;
+          return GestureDetector(
+            onTap: () => context.read<AppState>().setFundingBank(bank),
+            child: AnimatedContainer(
+              duration: const Duration(milliseconds: 150),
+              margin: const EdgeInsets.only(bottom: 10),
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              height: 56,
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(
+                  color: selected ? AppColors.primary : AppColors.borderLight,
+                  width: 1.5,
+                ),
+                color: selected ? const Color(0xFFF0FAF5) : Colors.white,
+              ),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(
+                    bank,
+                    style: GoogleFonts.plusJakartaSans(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  if (selected)
+                    Text(
+                      'Selected',
+                      style: GoogleFonts.plusJakartaSans(
+                        fontSize: 13,
+                        color: AppColors.textMuted,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          );
+        }),
+        const SizedBox(height: 22),
         DnPrimaryButton(
           label: 'View my account number',
           onPressed: () {
+            Clipboard.setData(
+              ClipboardData(text: state.fundingAccountNumber),
+            );
             Navigator.of(context).pop();
             Navigator.of(context).pushNamed('/fund');
           },

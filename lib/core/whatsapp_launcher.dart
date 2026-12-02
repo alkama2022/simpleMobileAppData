@@ -39,6 +39,13 @@ class WhatsAppLauncher {
   /// Returns true on success, false if nothing could be opened.
   static Future<bool> openChannel() => _launch(_channelUri);
 
+  /// Shares a text (e.g. a transaction receipt) via WhatsApp.
+  static Future<bool> shareText(String text) => _launch(
+        Uri.parse(
+          'https://wa.me/2348126573474?text=${Uri.encodeComponent(text)}',
+        ),
+      );
+
   /// Shared launcher: tries ExternalApplication first, falls back to browser.
   static Future<bool> _launch(Uri uri) async {
     // Prefer opening in the WhatsApp app if installed.

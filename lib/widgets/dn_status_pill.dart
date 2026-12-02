@@ -15,12 +15,14 @@ class DnStatusPill extends StatelessWidget {
       TxStatus.successful => (AppColors.successBg, AppColors.successFg),
       TxStatus.pending => (AppColors.pendingBg, AppColors.pendingFg),
       TxStatus.failed => (AppColors.failedBg, AppColors.failedFg),
+      TxStatus.processing => (AppColors.pendingBg, AppColors.primary),
     };
 
     final label = switch (status) {
       TxStatus.successful => 'Successful',
       TxStatus.pending => 'Pending',
       TxStatus.failed => 'Failed',
+      TxStatus.processing => 'Processing',
     };
 
     return Container(

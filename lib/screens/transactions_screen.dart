@@ -18,7 +18,13 @@ class TransactionsScreen extends StatefulWidget {
 class _TransactionsScreenState extends State<TransactionsScreen> {
   final _searchCtrl = TextEditingController();
   String _filter = 'All';
-  static const List<String> _filters = ['All', 'Successful', 'Pending', 'Failed'];
+  static const List<String> _filters = [
+    'All',
+    'Successful',
+    'Pending',
+    'Processing',
+    'Failed',
+  ];
 
   @override
   void dispose() {
@@ -32,7 +38,9 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
       final q = _searchCtrl.text.toLowerCase();
       final matchSearch = q.isEmpty ||
           t.title.toLowerCase().contains(q) ||
-          t.sub.toLowerCase().contains(q);
+          t.sub.toLowerCase().contains(q) ||
+          t.ref.toLowerCase().contains(q) ||
+          t.phone.contains(q);
       return matchFilter && matchSearch;
     }).toList();
   }
